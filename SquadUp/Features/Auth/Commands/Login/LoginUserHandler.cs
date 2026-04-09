@@ -26,11 +26,11 @@ namespace SquadUp.Features.Auth.Commands.Login
 
             if (user == null || !await _userManager.CheckPasswordAsync(user, request.Password))
             {
-                return new LoginResponse(false, null, "Invalid Credentials!");
+                return new LoginResponse(false, "Invalid Credentials!", null);
             }
 
             var token = _tokenService.GenerateToken(user);
-            return new LoginResponse(true, token, "Succesfully logged in!");
+            return new LoginResponse(true, "Succesfully logged in!", token, user.UserName!);
         }
     }
 }
