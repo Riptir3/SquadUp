@@ -1,4 +1,6 @@
 
+using Hangfire;
+using Hangfire.MemoryStorage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -71,6 +73,27 @@ namespace SquadUp
                 });
             });
 
+            //Email Config
+            builder.Services
+                .AddFluentEmail("--------", "SquadUp Command")
+                .AddSmtpSender(new System.Net.Mail.SmtpClient("smtp.gmail.com")
+                {
+                    Port = 587,
+                    Credentials = new System.Net.NetworkCredential("-------", "------"),
+                    EnableSsl = true
+                });
+            builder.Services.AddScoped<IEmailService, EmailService>();
+
+            //Hangfire/Backgrounworker Config
+            builder.Services.AddHangfire(config => config
+            .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+            .UseSimpleAssemblyNameTypeSerializer()
+            .UseRecommendedSerializerSettings()
+            .UseMemoryStorage());
+            builder.Services.AddHangfireServer();
+
+            builder.Services.AddScoped<IOutboxProcessor, OutboxProcessor>();
+
             var app = builder.Build();
 
             if (app.Environment.IsDevelopment())
@@ -84,6 +107,8 @@ namespace SquadUp
             app.UseAuthentication();
             app.UseAuthorization();
             app.MapControllers();
+
+            app.UseHangfireDashboard();
 
             app.Run();
         }

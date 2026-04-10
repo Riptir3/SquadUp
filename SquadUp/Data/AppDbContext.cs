@@ -6,6 +6,7 @@ namespace SquadUp.Data
 {
     public class AppDbContext : IdentityDbContext<ApplicationUser>
     {
+        public DbSet<OutboxMessage> OutboxMessages { get; set; }
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
             
